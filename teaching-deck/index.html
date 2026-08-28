@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spec-Driven Development with GitHub Spec Kit</title>
+<link rel="stylesheet" href="theme/infineon.css">
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="progress-track"><div id="progress-fill"></div></div>
+
+<div id="overview">
+  <div class="ov-head">
+    <span class="ov-title">Slide index</span>
+    <input id="ov-filter" type="text" placeholder="Filter slides, then press Enter or click" autocomplete="off">
+  </div>
+  <div id="ov-list"></div>
+</div>
+
+<header class="deck-header">
+  <span class="brand-mark"><img src="assets/infineon-logo.webp" alt="Infineon"></span>
+  <span id="section-label"></span>
+</header>
+
+<footer class="deck-footer">
+  <span>Spec-Driven Development with GitHub Spec Kit</span>
+  <span id="slide-counter"></span>
+</footer>
+
+<div id="help">
+  <div class="help-panel">
+    <h3>Keyboard</h3>
+    <p class="small"><kbd>&rarr;</kbd> <kbd>Space</kbd> next step / slide</p>
+    <p class="small"><kbd>&larr;</kbd> previous step / slide</p>
+    <p class="small"><kbd>&darr;</kbd> <kbd>&uarr;</kbd> skip whole slide</p>
+    <p class="small"><kbd>Esc</kbd> <kbd>O</kbd> slide index</p>
+    <p class="small"><kbd>F</kbd> fullscreen</p>
+    <p class="small"><kbd>H</kbd> toggle this panel</p>
+  </div>
+</div>
+
+<div id="stage">
+
+<!-- ============================================================ TITLE -->
+<section class="slide" data-section="">
+  <div class="slide-body stagger" style="display:flex;flex-direction:column;justify-content:center;">
+    <div class="eyebrow">Workshop</div>
+    <h1>Spec-Driven Development<br>with GitHub Spec Kit</h1>
+    <div class="rule" style="width:120px"></div>
+    <p class="lead" style="max-width:840px">
+      The specification &mdash; not the code &mdash; is the primary deliverable.
+      The agent reads the spec and produces the code.
+    </p>
+    <div class="row-wrap" style="margin-top:20px">
+      <span class="pill pill-primary">Running example: Subscription Manager</span>
+      <span class="pill pill-outline">Teaching</span>
+      <span class="pill pill-outline">Greenfield or brownfield</span>
+      <span class="pill pill-outline">Live codebase follows</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ INDEX -->
+<section class="slide" data-section="Index">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What we will cover</h2>
+  </div>
+  <div class="slide-body">
+    <div class="index-list">
+      <div class="index-item" data-step="1" data-anim="left">
+        <div class="index-num">01</div>
+        <div>
+          <div class="index-title">What SDD is and why now</div>
+          <div class="index-desc">The specification failure behind vague prompting, the definition, and the core workflow</div>
+        </div>
+      </div>
+      <div class="index-item" data-step="2" data-anim="left">
+        <div class="index-num">02</div>
+        <div>
+          <div class="index-title">Mindset shift and role ownership</div>
+          <div class="index-desc">Five shifts in how you think about delivery, and who owns each artifact</div>
+        </div>
+      </div>
+      <div class="index-item" data-step="3" data-anim="left">
+        <div class="index-num">03</div>
+        <div>
+          <div class="index-title">What Spec Kit is and why structured context matters</div>
+          <div class="index-desc">The command set, agentic drift, and putting intent in a file the agent must read</div>
+        </div>
+      </div>
+      <div class="index-item" data-step="4" data-anim="left">
+        <div class="index-num">04</div>
+        <div>
+          <div class="index-title">The four artifacts, using Subscription Manager</div>
+          <div class="index-desc">Constitution, specification, plan, and tasks &mdash; shown from real generated output</div>
+        </div>
+      </div>
+      <div class="index-item" data-step="5" data-anim="left">
+        <div class="index-num">05</div>
+        <div>
+          <div class="index-title">Reviews, agile changes, and when not to use SDD</div>
+          <div class="index-desc">Human checkpoints, ceremony changes, and where the workflow is the wrong tool</div>
+        </div>
+      </div>
+      <div class="index-item" data-step="6" data-anim="left">
+        <div class="index-num">06</div>
+        <div>
+          <div class="index-title">Bringing it together</div>
+          <div class="index-desc">One vague prompt versus a precise input pack, and how every failure is closed</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px" data-step="7">
+      The demo continues after the slides &mdash; in the live codebase.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PART 1 DIVIDER -->
+<section class="slide section-slide" data-section="Part 1">
+  <div class="section-index">01</div>
+  <h1>What SDD is and why now</h1>
+  <div class="rule" style="width:96px"></div>
+  <div class="part-track"><span class="pt-dot active"></span><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  <p class="lead">A vague prompt produces a vague result. A precise specification produces a precise implementation.</p>
+</section>
+
+<!-- ============================================================ THE PROBLEM -->
+<section class="slide" data-section="Part 1 &middot; The problem we are solving">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The problem we are solving</h2>
+    <p class="small">A developer opens GitHub Copilot and types a fairly detailed prompt.</p>
+  </div>
+  <div class="slide-body">
+    <pre class="code" data-step="1" data-anim="wipe"><code>Build a personal subscription manager using React and TypeScript.
+The user should be able to add subscriptions with name, category,
+price, billing cycle (weekly, monthly, <mark>quarterly</mark>, yearly), next
+billing date, payment method, and status (active, paused, cancelled).
+
+Display them in a list with filtering and sorting. Show the total
+monthly cost and yearly projected cost for all active subscriptions.
+Validate that price is greater than zero, name is not empty, and the
+next billing date is not in the past.
+
+<mark>Store subscriptions locally.</mark> Use a clean, professional design with a
+light background and a <mark>teal accent color</mark> for buttons.</code></pre>
+    <div class="callout plain" style="margin-top:14px" data-step="2">
+      Copilot generates code. It looks reasonable. The team pastes it in. Then&hellip;
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ WHAT SURFACES -->
+<section class="slide" data-section="Part 1 &middot; The problem we are solving">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What surfaces after it is pasted in</h2>
+    <p class="small">Each gap is something the prompt never pinned down &mdash; so the agent guessed.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2 equal">
+      <div class="card card-error" data-step="1" data-anim="left">
+        <h4><span class="ftag">Failure 1</span>Design system ignored</h4>
+        <p class="small" style="margin:0">Generic teal instead of the project's real colors, font, and 8px spacing rhythm.</p>
+      </div>
+      <div class="card card-error" data-step="2" data-anim="right">
+        <h4><span class="ftag">Failure 2</span>Naming drift</h4>
+        <p class="small" style="margin:0">camelCase API fields, but the codebase is snake_case everywhere.</p>
+      </div>
+      <div class="card card-error" data-step="3" data-anim="left">
+        <h4><span class="ftag">Failure 3</span>Missing categories</h4>
+        <p class="small" style="margin:0">No Cloud Storage or Gaming &mdash; values the business actually requires.</p>
+      </div>
+      <div class="card card-error" data-step="4" data-anim="right">
+        <h4><span class="ftag">Failure 4</span>Wrong cost math</h4>
+        <p class="small" style="margin:0">Quarterly cost multiplies by 4 instead of dividing by 3.</p>
+      </div>
+      <div class="card card-error" data-step="5" data-anim="left">
+        <h4><span class="ftag">Failure 5</span>Totals include the wrong items</h4>
+        <p class="small" style="margin:0">Paused and cancelled subscriptions leak into the active totals.</p>
+      </div>
+      <div class="card card-error" data-step="6" data-anim="right">
+        <h4><span class="ftag">Failure 6</span>Silent data loss</h4>
+        <p class="small" style="margin:0">Persistence failures are swallowed &mdash; no warning, no recovery.</p>
+      </div>
+      <div class="card card-error" data-step="7" data-anim="left">
+        <h4><span class="ftag">Failure 7</span>Untestable UI</h4>
+        <p class="small" style="margin:0">No stable identifiers, so automated tests cannot select the totals.</p>
+      </div>
+      <div class="card card-error pulse-bad" data-step="8" data-anim="right">
+        <h4><span class="ftag">Failure 8</span>No tests, no docs</h4>
+        <p class="small" style="margin:0">Nothing to explain, two weeks later, why it was built this way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ NOT A COPILOT FAILURE -->
+<section class="slide" data-section="Part 1 &middot; The problem we are solving">
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="eyebrow" style="color:var(--error)">The diagnosis</div>
+    <div class="rule" style="width:96px;background:var(--error)"></div>
+    <blockquote class="quote lg" data-step="1" data-anim="wipe" style="border-left-color:var(--error);color:#7d0a22">
+      This is not a Copilot failure.<br>It is a specification failure.
+    </blockquote>
+    <p style="margin-top:20px" data-step="2">
+      Copilot did exactly what it was asked &mdash; it built something that matched a vague description.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ WHAT WAS MISSING -->
+<section class="slide" data-section="Part 1 &middot; The problem we are solving">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The prompt was detailed, but still missing</h2>
+  </div>
+  <div class="slide-body">
+    <div class="stack">
+      <div class="card card-accent" data-step="1" data-anim="left">
+        <h4>Governing rules</h4>
+        <p class="small">Test-first development, naming conventions, design-system authority.</p>
+      </div>
+      <div class="card card-accent" data-step="2" data-anim="left">
+        <h4>Exact product language</h4>
+        <p class="small">The real categories, the billing-cycle formulas, the status behavior.</p>
+      </div>
+      <div class="card card-accent" data-step="3" data-anim="left">
+        <h4>Edge cases</h4>
+        <p class="small">What happens when persistence fails, when a delete is cancelled, when totals exclude paused items.</p>
+      </div>
+      <div class="card card-accent" data-step="4" data-anim="left">
+        <h4>Testable selectors</h4>
+        <p class="small">Stable <code class="inline">data-testid</code> on every field and total, so the result can be tested at all.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ THE THESIS -->
+<section class="slide" data-section="Part 1 &middot; The problem we are solving">
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="eyebrow" style="color:var(--ocean-500)">The principle</div>
+    <div class="rule" style="width:96px"></div>
+    <blockquote class="quote lg" data-step="1" data-anim="wipe">
+      The quality of AI output is bounded by the quality of AI input.
+    </blockquote>
+    <p style="margin-top:22px;font-size:19px" data-step="2">
+      The bottleneck has never been the model's capability. It is how clearly we tell it what to build.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ PROMPTS SPARK IDEAS -->
+<section class="slide" data-section="Part 1 &middot; From prompts to systems">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Prompts spark ideas, not systems</h2>
+    <p class="small">AI now writes tests, designs architectures, and edits whole repositories. Yet almost every workflow still starts with a single, disposable prompt.</p>
+  </div>
+  <div class="slide-body stack">
+    <div class="card card-accent" data-step="1" data-anim="left">
+      <p class="small" style="margin:0">A prompt is improvisation. It sparks an idea, then disappears.</p>
+    </div>
+    <div class="card card-accent" data-step="2" data-anim="left">
+      <p class="small" style="margin:0">As agents move into production, we need structure, context, and accountability &mdash; not improvisation.</p>
+    </div>
+    <div class="callout" data-step="3">
+      That discipline is Spec-Driven Development.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SDLC TO SDD -->
+<section class="slide" data-section="Part 1 &middot; The return of the spec">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>From SDLC to SDD: the return of the spec</h2>
+    <p class="small">No one was &ldquo;doing SDD&rdquo; before &mdash; but writing intent down first is old discipline. Waterfall over-invested in it, agile deliberately traded it for speed, and AI now makes a precise spec essential again.</p>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="flow">
+      <div class="flow-node neutral" data-step="1"><div class="fn-label">Waterfall / SDLC</div><div class="fn-sub">big design up front, but rigid</div></div>
+      <div class="flow-link" data-step="2"></div>
+      <div class="flow-node neutral" data-step="2"><div class="fn-label">Agile</div><div class="fn-sub">fast, but the spec faded</div></div>
+      <div class="flow-link" data-step="3"></div>
+      <div class="flow-node neutral" data-step="3"><div class="fn-label">TDD / BDD</div><div class="fn-sub">executable, but human-only</div></div>
+      <div class="flow-link" data-step="4"></div>
+      <div class="flow-node primary" data-step="4"><div class="fn-label">The AI shift</div><div class="fn-sub">intent is the bottleneck</div></div>
+      <div class="flow-link" data-step="5"></div>
+      <div class="flow-node done" data-step="5"><div class="fn-label">SDD</div><div class="fn-sub">the spec returns, executable</div></div>
+    </div>
+    <div class="callout" style="margin-top:22px" data-step="6">
+      Agile chose &ldquo;working software over comprehensive documentation,&rdquo; so the spec faded into tribal knowledge. SDD does not replace agile &mdash; you keep the sprints and ceremonies; it simply brings that spec back, now living and executable.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ WHY NOW -->
+<section class="slide" data-section="Part 1 &middot; Why does this matter now">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Why does this matter now?</h2>
+    <p class="small">Three converging forces.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-3 equal">
+      <div class="card card-top" data-step="1" data-anim="scale">
+        <div class="section-index" style="font-size:34px;margin-bottom:4px">1</div>
+        <h3>AI code generation</h3>
+        <p class="small">Agents can build entire features. The limit is no longer typing speed &mdash; it is specification clarity.</p>
+      </div>
+      <div class="card card-top" data-step="2" data-anim="scale">
+        <div class="section-index" style="font-size:34px;margin-bottom:4px">2</div>
+        <h3>System complexity</h3>
+        <p class="small">Modern systems can no longer rely on implicit knowledge living only in developers' heads.</p>
+      </div>
+      <div class="card card-top" data-step="3" data-anim="scale">
+        <div class="section-index" style="font-size:34px;margin-bottom:4px">3</div>
+        <h3>Dynamic requirements</h3>
+        <p class="small">Requirements move. Specifications must be living documents, not artifacts written once and forgotten.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ WHAT IS SDD -->
+<section class="slide" data-section="Part 1 &middot; What is Spec-Driven Development">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What is Spec-Driven Development?</h2>
+    <p class="small">A method where <strong>the specification &mdash; not the code &mdash; is the primary deliverable.</strong> The agent reads the spec and produces the code &mdash; on a greenfield project or an existing codebase. This inverts the traditional flow.</p>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-neutral">Traditional</span>
+        <div class="chain">
+          <div class="chain-item">Requirements</div>
+          <div class="chain-arrow">&darr;</div>
+          <div class="chain-item">Code</div>
+          <div class="chain-arrow">&darr;</div>
+          <div class="chain-item">Tests</div>
+          <div class="chain-arrow">&darr;</div>
+          <div class="chain-item">Documentation (maybe)</div>
+        </div>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">Spec-Driven</span>
+        <div class="chain">
+          <div class="chain-item">Requirements</div>
+          <div class="chain-arrow">&darr;</div>
+          <div class="chain-item">Specification</div>
+          <div class="chain-arrow">&darr;</div>
+          <div class="chain-item">Code + tests + docs (from the spec)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CORE WORKFLOW -->
+<section class="slide" data-section="Part 1 &middot; The core SDD workflow">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The core SDD workflow, on the Subscription Manager</h2>
+    <p class="small">Write the specification, implement against it, validate the alignment &mdash; then keep the spec living. Shown on the feature we will build.</p>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="flow">
+      <div class="flow-node neutral" data-step="1"><div class="fn-label">Business intent</div><div class="fn-sub">the 9 requirements</div></div>
+      <div class="flow-link" data-step="2"></div>
+      <div class="flow-node primary" data-step="2"><div class="fn-label">Specification</div><div class="fn-sub">scenarios + FR rules</div></div>
+      <div class="flow-link" data-step="3"></div>
+      <div class="flow-node primary" data-step="3"><div class="fn-label">Implementation</div><div class="fn-sub">form, totals, API</div></div>
+      <div class="flow-link" data-step="4"></div>
+      <div class="flow-node done" data-step="4"><div class="fn-label">Validation</div><div class="fn-sub">16 checks + tests</div></div>
+    </div>
+    <div class="flow-loop good" data-step="5"><span>Validation feeds the living spec &rarr; back to Specification</span></div>
+    <div class="callout" style="margin-top:20px" data-step="6">
+      <strong>The loop:</strong> each new feature aligns with the living spec &mdash; the same source of truth the whole team, and the agent, build from.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ EVOLUTION -->
+<section class="slide" data-section="Part 1 &middot; Evolution">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>SDD's payoff compounds as the system grows</h2>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="rule" style="width:96px"></div>
+    <blockquote class="quote lg" data-step="1" data-anim="wipe">
+      The value is there from feature one &mdash; and it grows as the constitution and the test suite accumulate.
+    </blockquote>
+    <p style="margin-top:22px;font-size:19px" data-step="2">
+      Greenfield or brownfield, every new change is checked against everything already built.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================ PART 2 DIVIDER -->
+<section class="slide section-slide" data-section="Part 2">
+  <div class="section-index">02</div>
+  <h1>Mindset shift and role ownership</h1>
+  <div class="rule" style="width:96px"></div>
+  <div class="part-track"><span class="pt-dot done"></span><span class="pt-dot active"></span><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  <p class="lead">These are not process changes. They are shifts in how you think about software delivery.</p>
+</section>
+
+<!-- ============================================================ SHIFT 1 -->
+<section class="slide" data-section="Part 2 &middot; Shift 1">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Shift 1: The spec is the product</h2>
+    <p class="small">Code can be regenerated in hours from a good spec. A good spec cannot be recovered from code without weeks of reverse engineering.</p>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-neutral">Old mindset</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>We deliver working software.</li>
+          <li>Write code, then document.</li>
+          <li>Documentation is a chore.</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">New mindset</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>We deliver working software documented in a living spec.</li>
+          <li>Write spec, then generate code.</li>
+          <li>Documentation is generated with the code &mdash; and kept current when behavior changes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SHIFT 2 -->
+<section class="slide" data-section="Part 2 &middot; Shift 2">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Shift 2: Ambiguity is resolved before implementation</h2>
+    <p class="small">Conventionally, ambiguity surfaces mid-sprint &mdash; a thread, a meeting, a spec update after code is written. In SDD it is answered in the clarification step, before implementation.</p>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-neutral">Old mindset</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>Discover ambiguity during development.</li>
+          <li>Mid-sprint rework is normal.</li>
+          <li>"We'll figure it out as we go."</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">New mindset</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>Resolve ambiguity before development.</li>
+          <li>Mid-sprint rework is a process failure.</li>
+          <li>"We figure it out in the spec."</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SHIFT 3 -->
+<section class="slide" data-section="Part 2 &middot; Shift 3">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Shift 3: Human expertise goes into the spec</h2>
+    <p class="small">The most valuable thing an experienced architect knows is not how to write code &mdash; it is what to build and why.</p>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-neutral">Old mindset</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>Architects and developers write the implementation code.</li>
+          <li>Knowledge lives in people's heads.</li>
+          <li>Onboarding takes weeks.</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">New mindset</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>Architects write the governing principles and validate the plan.</li>
+          <li>Knowledge lives in versioned spec documents &mdash; kept current as intent changes.</li>
+          <li>Onboarding takes hours &mdash; read the spec.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px" data-step="3">
+      The business specification is written by BAs, product owners, and BPOs. Architects and developers contribute
+      the governing principles, feasibility, plans, and tasks.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SHIFT 4 -->
+<section class="slide" data-section="Part 2 &middot; Shift 4">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Shift 4: Testing is not a phase</h2>
+    <p class="small">Tests are generated as part of implementation, because the acceptance scenarios in the spec are the test oracle. No "testing sprint." No QA backlog.</p>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-neutral">Old mindset</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>Testing is a separate phase after development.</li>
+          <li>QA catches bugs.</li>
+          <li>Test coverage is a target.</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">New mindset</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>Testing is generated alongside code.</li>
+          <li>Acceptance scenarios prevent bugs.</li>
+          <li>Test coverage is a structural outcome.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:14px" data-step="3">
+      QA contributes by authoring acceptance scenarios and edge cases during specification &mdash; shifting testing left.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SHIFT 5 -->
+<section class="slide" data-section="Part 2 &middot; Shift 5">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Shift 5: Reviews are the mechanism</h2>
+    <p class="small">A 30-minute spec review prevents a 2-day mid-sprint rework cycle. Each review moves the cost of error to the least expensive place: before implementation begins.</p>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-neutral">Old mindset</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>Reviews slow things down.</li>
+          <li>Reviews are a checkbox exercise.</li>
+          <li>We can catch issues in code review.</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">New mindset</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>Reviews compress total delivery time.</li>
+          <li>Reviews are where decisions are made.</li>
+          <li>Code review enforces &mdash; it does not decide.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn" style="margin-top:14px" data-step="3">
+      The Scrum Master keeps the discipline: no review skipped, no approval bypassed, no implementation without a signed-off task list.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ROLE OWNERSHIP -->
+<section class="slide" data-section="Part 2 &middot; Role ownership">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Role ownership</h2>
+    <p class="small">SDD works because responsibilities are explicit. Solid chips are owned. Dashed chips are explicitly not owned.</p>
+  </div>
+  <div class="slide-body">
+    <div class="stack-sm">
+      <div class="lane" data-step="1">
+        <div class="lane-name"><span class="lane-swatch" style="background:var(--ocean-500)"></span> BA / product owner / BPO</div>
+        <div class="lane-items">
+          <span class="lane-chip owned">Business brief</span>
+          <span class="lane-chip owned">Feature specification</span>
+          <span class="lane-chip owned">Requirement clarity</span>
+          <span class="lane-chip muted">Governing principles</span>
+          <span class="lane-chip muted">Implementation plan</span>
+        </div>
+      </div>
+      <div class="lane" data-step="2">
+        <div class="lane-name"><span class="lane-swatch" style="background:var(--ocean-500)"></span> QA / manual tester</div>
+        <div class="lane-items">
+          <span class="lane-chip owned">Acceptance scenarios</span>
+          <span class="lane-chip owned">Validation edge cases</span>
+          <span class="lane-chip owned">Test oracle</span>
+          <span class="lane-chip muted">Spec authoring</span>
+          <span class="lane-chip muted">Implementation</span>
+        </div>
+      </div>
+      <div class="lane" data-step="3">
+        <div class="lane-name"><span class="lane-swatch" style="background:var(--tertiary)"></span> Architect / developer</div>
+        <div class="lane-items">
+          <span class="lane-chip owned">Governing principles</span>
+          <span class="lane-chip owned">Feasibility</span>
+          <span class="lane-chip owned">Implementation plan</span>
+          <span class="lane-chip owned">Tasks</span>
+          <span class="lane-chip owned">Code review</span>
+          <span class="lane-chip muted">Business specification</span>
+        </div>
+      </div>
+      <div class="lane" data-step="4">
+        <div class="lane-name"><span class="lane-swatch" style="background:var(--warning)"></span> Scrum Master</div>
+        <div class="lane-items">
+          <span class="lane-chip gate">Review discipline</span>
+          <span class="lane-chip gate">Workflow changes</span>
+          <span class="lane-chip gate">Ceremony adjustments</span>
+          <span class="lane-chip muted">Spec content</span>
+          <span class="lane-chip muted">Technical decisions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PART 3 DIVIDER -->
+<section class="slide section-slide" data-section="Part 3">
+  <div class="section-index">03</div>
+  <h1>What Spec Kit is and why<br>structured context matters</h1>
+  <div class="rule" style="width:96px"></div>
+  <div class="part-track"><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot active"></span><span class="pt-dot"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  <p class="lead">Put the requirement in a file the agent has to read before it writes a line of code.</p>
+</section>
+
+<!-- ============================================================ WHAT IS SPEC KIT -->
+<section class="slide" data-section="Part 3 &middot; What is Spec Kit">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What is Spec Kit?</h2>
+  </div>
+  <div class="slide-body stack">
+    <div class="card card-accent" data-step="1">
+      <p>
+        Spec Kit is an open-source toolkit from GitHub that supports spec-driven development by generating
+        structured specs, plans, and tasks for AI coding agents.
+      </p>
+    </div>
+    <div class="card" data-step="2">
+      <p>
+        It runs as a series of agent commands inside VS Code &mdash; turning the delivery workflow into a
+        structured, repeatable process.
+      </p>
+    </div>
+    <div class="callout" data-step="3">
+      The value is not the slash command. It is that each step must consume the output of the step before it.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ WHY STRUCTURED CONTEXT -->
+<section class="slide" data-section="Part 3 &middot; Why structured context matters">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Why structured context matters</h2>
+  </div>
+  <div class="slide-body">
+    <blockquote class="quote" data-step="1" data-anim="wipe" style="font-size:21px">
+      The failure mode of agentic coding is not bad code &mdash; it is the agent confidently
+      building the wrong thing for an hour before you notice.
+    </blockquote>
+    <div class="compare" style="margin-top:18px">
+      <div class="compare-pane old" data-step="2" data-anim="left">
+        <span class="pill pill-error">Without structured context</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>Naming drifts between sessions.</li>
+          <li>Design becomes whatever "professional" means that day.</li>
+          <li>Edge cases surface late.</li>
+          <li>Every new session starts cold.</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="3" data-anim="right">
+        <span class="pill pill-primary">With structured context</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>Naming conventions enforced automatically.</li>
+          <li>The design source is named and binding.</li>
+          <li>Edge cases are written as scenarios first.</li>
+          <li>Every session inherits accumulated decisions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ COMMAND SET -->
+<section class="slide" data-section="Part 3 &middot; The command set">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The Spec Kit command set</h2>
+  </div>
+  <div class="slide-body">
+    <table class="compact">
+      <thead><tr><th style="width:260px">Command</th><th>What it does</th><th style="width:120px">In this demo</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td><code class="inline">/speckit.constitution</code></td><td>Creates the project's non-negotiable rules</td><td><span class="tag-demo">Shown</span></td></tr>
+        <tr data-step="2"><td><code class="inline">/speckit.specify</code></td><td>Generates a feature specification from a brief</td><td><span class="tag-demo">Shown</span></td></tr>
+        <tr data-step="3"><td><code class="inline">/speckit.clarify</code></td><td>Resolves requirement ambiguities</td><td><span class="tag-support">Supporting</span></td></tr>
+        <tr data-step="4"><td><code class="inline">/speckit.plan</code></td><td>Produces the implementation plan from the spec</td><td><span class="tag-demo">Shown</span></td></tr>
+        <tr data-step="5"><td><code class="inline">/speckit.tasks</code></td><td>Generates a dependency-ordered task list</td><td><span class="tag-demo">Shown</span></td></tr>
+        <tr data-step="6"><td><code class="inline">/speckit.analyze</code></td><td>Cross-checks spec, plan, and tasks for consistency</td><td><span class="tag-support">Supporting</span></td></tr>
+        <tr data-step="7"><td><code class="inline">/speckit.implement</code></td><td>Executes the task list &mdash; code, tests, and docs</td><td><span class="tag-demo">Shown</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ COMMAND IO -->
+<section class="slide" data-section="Part 3 &middot; The command set">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What each command reads &mdash; and writes</h2>
+    <p class="small">Each step consumes the output of the one before it &mdash; plus two things that persist across every feature.</p>
+  </div>
+  <div class="slide-body">
+    <table class="compact">
+      <thead><tr><th style="width:210px">Command</th><th>Reads</th><th>Writes</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td><code class="inline">/speckit.constitution</code></td><td>Your project rules</td><td class="new-cell"><code class="inline">constitution.md</code> (persistent)</td></tr>
+        <tr data-step="2"><td><code class="inline">/speckit.specify</code></td><td>A feature brief + constitution</td><td><code class="inline">spec.md</code></td></tr>
+        <tr data-step="3"><td><code class="inline">/speckit.clarify</code></td><td><code class="inline">spec.md</code> + constitution</td><td>Updates <code class="inline">spec.md</code>, before plan</td></tr>
+        <tr data-step="4"><td><code class="inline">/speckit.plan</code></td><td><code class="inline">spec.md</code> + constitution</td><td>plan, research, data-model, contracts</td></tr>
+        <tr data-step="5"><td><code class="inline">/speckit.tasks</code></td><td>plan + design docs + constitution</td><td><code class="inline">tasks.md</code></td></tr>
+        <tr data-step="6"><td><code class="inline">/speckit.implement</code></td><td>tasks + <strong>live codebase</strong> + constitution</td><td>code + tests</td></tr>
+      </tbody>
+    </table>
+    <div class="callout good" style="margin-top:14px" data-step="7">
+      The <strong>constitution</strong> and the <strong>codebase</strong> carry across features &mdash; prior specs aren't re-read, but <strong>extensions</strong> and context presets can carry key decisions forward. <code class="inline">plan.md</code>/<code class="inline">tasks.md</code> are build outputs.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PART 4 DIVIDER -->
+<section class="slide section-slide" data-section="Part 4">
+  <div class="section-index">04</div>
+  <h1>The four artifacts,<br>using Subscription Manager</h1>
+  <div class="rule" style="width:96px"></div>
+  <div class="part-track"><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot active"></span><span class="pt-dot"></span><span class="pt-dot"></span></div>
+  <p class="lead">Constitution, specification, plan, tasks &mdash; each one closes a different kind of ambiguity.</p>
+</section>
+
+<!-- ============================================================ CONSTITUTION: WHAT -->
+<section class="slide" data-section="Part 4 &middot; The constitution">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The constitution</h2>
+  </div>
+  <div class="slide-body stack">
+    <div class="card card-accent" data-step="1">
+      <p class="small" style="margin:0">
+        A single rules document that every downstream step must read before it makes a decision.
+        Written once, before the first spec, and updated after every epic.
+      </p>
+    </div>
+    <blockquote class="quote" data-step="2" data-anim="wipe" style="font-size:20px">
+      If a reviewer cannot point at a diff and say "this violates the rule,"
+      the rule is too vague to steer the agent.
+    </blockquote>
+    <div class="artifact-path" data-step="3">.specify/memory/constitution.md</div>
+  </div>
+</section>
+
+<!-- ============================================================ CONSTITUTION I-III -->
+<section class="slide" data-section="Part 4 &middot; The constitution">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Principles I to III</h2>
+    <p class="small">Generated for the Subscription Manager, from a six-rule brief.</p>
+  </div>
+  <div class="slide-body stack-sm">
+    <div class="card card-accent" data-step="1" data-anim="left">
+      <h4>I. Test-Driven Development</h4>
+      <p class="small" style="margin:0">Write a failing test first, then implement, then refactor. Unit, integration, and Playwright end-to-end tests before a feature is done.</p>
+    </div>
+    <div class="card card-accent" data-step="2" data-anim="left">
+      <h4>II. Mandatory test identifiers</h4>
+      <p class="small" style="margin:0">Every element, field, total, and badge exposes a stable <code class="inline">data-testid</code>. Tests select by it &mdash; never by CSS or text.</p>
+    </div>
+    <div class="card card-accent" data-step="3" data-anim="left">
+      <h4>III. Requirement-test traceability</h4>
+      <p class="small" style="margin:0">Every requirement maps to a test, and every test traces back to a numbered requirement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CONSTITUTION IV-VI -->
+<section class="slide" data-section="Part 4 &middot; The constitution">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Principles IV to VI</h2>
+  </div>
+  <div class="slide-body stack-sm">
+    <div class="card card-accent" data-step="1" data-anim="left">
+      <h4>IV. SOLID and DRY craftsmanship</h4>
+      <p class="small" style="margin:0">Any logic, calculation, or repeated pattern is extracted into shared code the moment it is duplicated a third time.</p>
+    </div>
+    <div class="card card-accent" data-step="2" data-anim="left">
+      <h4>V. Single source of design truth</h4>
+      <p class="small" style="margin:0"><code class="inline">Designs/</code> defines the fonts, colors, radius, and spacing. The implementation pulls from it &mdash; nothing is hardcoded.</p>
+    </div>
+    <div class="card card-accent" data-step="3" data-anim="left">
+      <h4>VI. Privacy and finance boundaries</h4>
+      <p class="small" style="margin:0">Local-first and privacy-conscious. No bank integrations, payments, accounts, or third-party analytics.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ CONSTITUTION: WHY IT STEERS -->
+<section class="slide" data-section="Part 4 &middot; The constitution">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Why these rules actually steer the result</h2>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-error">What the prompt said</span>
+        <ul class="ticked bad tight" style="margin-top:12px">
+          <li>"A clean, professional design with a teal accent."</li>
+          <li>"Store subscriptions locally."</li>
+          <li>"Validate that price is greater than zero."</li>
+        </ul>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">What the constitution says</span>
+        <ul class="ticked tight" style="margin-top:12px">
+          <li>Use the exact design tokens from <code class="inline">Designs/</code>.</li>
+          <li>Stay local-first; no bank, payment, or analytics features.</li>
+          <li>Write the failing test first, and keep it traceable.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout good" style="margin-top:16px" data-step="3">
+      This closes Failure 1 (design system ignored) and Failure 8 (no tests, no docs) &mdash; decision-ready constraints the plan, tasks, and implementation can all be checked against.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SPEC: WHAT IT IS -->
+<section class="slide" data-section="Part 4 &middot; The specification">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The specification</h2>
+    <p class="small">Business behavior, not technical design.</p>
+  </div>
+  <div class="slide-body">
+    <table>
+      <thead><tr><th class="new-col" style="width:50%">A specification is</th><th class="old-col">A specification is not</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td class="new-cell">A precise description of what the system must do.</td><td class="old-cell">A technical design document.</td></tr>
+        <tr data-step="2"><td class="new-cell">Structured around testable acceptance scenarios.</td><td class="old-cell">A feature list without acceptance criteria.</td></tr>
+        <tr data-step="3"><td class="new-cell">The source of truth for everyone, including the agent.</td><td class="old-cell">A rough brief the developer "fills in later."</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ SPEC: FEATURE BRIEF -->
+<section class="slide" data-section="Part 4 &middot; The specification">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What goes in: the feature brief</h2>
+    <p class="tiny"><code class="inline">workshop/demo/spec-feature-1.md</code> &mdash; 2 of 9 requirements shown</p>
+  </div>
+  <div class="slide-body">
+    <pre class="code spec xs" data-step="1" data-anim="wipe"><code>### Requirement 2: Add subscriptions
+Fields: name, category, price, billing cycle, next billing date,
+        payment method, status.
+Category:      Entertainment, Software, Utilities, Health, Fitness,
+               News, Education, Cloud Storage, Gaming, Other
+Payment:       Credit Card, Debit Card, Bank Account, PayPal,
+               Apple Pay, Google Pay, Other
+Billing cycle: Weekly, Monthly, Quarterly, Yearly
+Status:        Active, Paused, Cancelled
+
+### Requirement 3: Validate subscription details
+Block saving when name is empty, category is empty, price &le; 0,
+billing cycle is missing, next billing date is in the past, or
+payment method is empty. Show inline messages, keep values intact.</code></pre>
+    <div class="callout" style="margin-top:14px" data-step="2">
+      This is the real brief &mdash; exact options and exact rules go in. The spec then makes every one of them testable.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SPEC: USER STORIES -->
+<section class="slide" data-section="Part 4 &middot; The specification">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What comes out: prioritized user stories</h2>
+    <p class="tiny"><code class="inline">specs/001-subscription-tracker/spec.md</code></p>
+  </div>
+  <div class="slide-body">
+    <table class="compact">
+      <thead><tr><th style="width:70px">Story</th><th>Title</th><th style="width:110px">Priority</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td><strong>US1</strong></td><td>Add and validate subscriptions</td><td><span class="pill pill-primary">P1</span></td></tr>
+        <tr data-step="1"><td><strong>US2</strong></td><td>View subscriptions and cost totals</td><td><span class="pill pill-primary">P1</span></td></tr>
+        <tr data-step="2"><td><strong>US3</strong></td><td>Filter and sort subscriptions</td><td><span class="pill pill-neutral">P2</span></td></tr>
+        <tr data-step="2"><td><strong>US4</strong></td><td>Edit existing subscriptions</td><td><span class="pill pill-neutral">P2</span></td></tr>
+        <tr data-step="2"><td><strong>US5</strong></td><td>Delete subscriptions with confirmation</td><td><span class="pill pill-neutral">P2</span></td></tr>
+        <tr data-step="3"><td><strong>US6</strong></td><td>Local persistence and error recovery</td><td><span class="pill pill-outline">P3</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:16px" data-step="4">
+      Nine requirements became six independently testable, priority-ordered stories with acceptance scenarios.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SPEC: QUARTERLY RULE -->
+<section class="slide" data-section="Part 4 &middot; The specification">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The bug from the vague prompt, now a written rule</h2>
+  </div>
+  <div class="slide-body">
+    <pre class="code spec" data-step="1" data-anim="wipe"><code>FR-010: Calculate Monthly Equivalent and Yearly Projected
+        cost for each subscription, by billing cycle:
+
+  Weekly:     Monthly = Price x 52 / 12   Yearly = Price x 52
+  Monthly:    Monthly = Price             Yearly = Price x 12
+  <mark>Quarterly:</mark>  Monthly = Price / 3         Yearly = Price x 4
+  Yearly:     Monthly = Price / 12        Yearly = Price</code></pre>
+    <div class="callout good" style="margin-top:16px" data-step="2">
+      This closes Failure 4 (wrong cost math): the quarterly rule the prompt got wrong is now numbered and testable &mdash; divide by 3, not multiply by 4.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SPEC: CHECKLIST -->
+<section class="slide" data-section="Part 4 &middot; The specification">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The spec generates its own quality checklist</h2>
+    <p class="tiny"><code class="inline">specs/001-subscription-tracker/checklists/requirements.md</code></p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-3">
+      <div class="card card-top" data-step="1" data-anim="left">
+        <h4>Content quality</h4>
+        <ul class="ticked good tight" style="margin-top:6px">
+          <li>No implementation details</li>
+          <li>Focused on user value</li>
+          <li>All mandatory sections done</li>
+        </ul>
+      </div>
+      <div class="card card-top" data-step="2" data-anim="scale">
+        <h4>Requirement completeness</h4>
+        <ul class="ticked good tight" style="margin-top:6px">
+          <li>No open clarifications</li>
+          <li>Requirements testable</li>
+          <li>Success criteria measurable</li>
+          <li>Edge cases identified</li>
+        </ul>
+      </div>
+      <div class="card card-top" data-step="3" data-anim="right">
+        <h4>Feature readiness</h4>
+        <ul class="ticked good tight" style="margin-top:6px">
+          <li>Every requirement has acceptance criteria</li>
+          <li>Primary flows covered</li>
+          <li>Measurable outcomes met</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout good" style="margin-top:16px" data-step="4">
+      The agent works this like a to-do list. All 16 checks passed &mdash; the spec is marked ready for the plan step.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAN: WHAT IT DOES -->
+<section class="slide" data-section="Part 4 &middot; The plan">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The plan</h2>
+    <p class="small">It translates approved intent into technical decisions &mdash; without rewriting the business requirement.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-4 equal">
+      <div class="card card-accent" data-step="1" data-anim="scale">
+        <h4>Stack</h4>
+        <p class="small" style="margin:0">React + TypeScript frontend, Node/Express backend.</p>
+      </div>
+      <div class="card card-accent" data-step="2" data-anim="scale">
+        <h4>Storage</h4>
+        <p class="small" style="margin:0">A single local JSON file with atomic writes.</p>
+      </div>
+      <div class="card card-accent" data-step="3" data-anim="scale">
+        <h4>API surface</h4>
+        <p class="small" style="margin:0">Exactly four subscription endpoints, nothing more.</p>
+      </div>
+      <div class="card card-accent" data-step="4" data-anim="scale">
+        <h4>Constraints</h4>
+        <p class="small" style="margin:0">snake_case, JSDoc, Vitest, Playwright, design tokens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAN: GENERATED TECH CONTEXT -->
+<section class="slide" data-section="Part 4 &middot; The plan">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What the plan actually generated</h2>
+    <p class="tiny"><code class="inline">specs/001-subscription-tracker/plan.md</code> &middot; Technical Context</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2 equal">
+      <div class="card card-top" data-step="1" data-anim="left">
+        <h4>Decided for us</h4>
+        <ul class="clean tight" style="margin-top:6px">
+          <li>Node.js 20+, TypeScript 5+ (strict mode)</li>
+          <li>React 18/19, Vite, Tailwind, Three.js</li>
+          <li>Express, CORS, UUID</li>
+          <li>Single JSON file, atomic write-and-rename</li>
+        </ul>
+      </div>
+      <div class="card card-top" data-step="2" data-anim="right">
+        <h4>Testing strategy it chose</h4>
+        <ul class="clean tight" style="margin-top:6px">
+          <li>Vitest with <code class="inline">fileParallelism: false</code> for JSON isolation</li>
+          <li>React Testing Library and Supertest</li>
+          <li>Playwright with <code class="inline">workers: 1</code>, <code class="inline">fullyParallel: false</code>, and a beforeEach reset</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout good" style="margin-top:16px" data-step="3">
+      Nobody wrote "use a single Playwright worker." It inferred that from single-file JSON storage plus the test-isolation gate in the constitution.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAN: FILE STRUCTURE -->
+<section class="slide" data-section="Part 4 &middot; The plan">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>It laid out every file before writing one</h2>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2">
+      <pre class="code xs" data-step="1" data-anim="left"><code>backend/
+├── data/
+│   └── subscriptions.json     # Local persistent JSON data
+└── src/
+    ├── index.ts               # Express entry + CORS config
+    ├── routes/
+    │   └── subscriptions.ts    # REST handlers: GET/POST/PUT/DELETE
+    ├── services/
+    │   ├── storage_service.ts      # Atomic JSON read/write
+    │   └── calculation_service.ts  # Cost &amp; totals calculation
+    └── types/
+        └── subscription.ts     # Shared domain types &amp; schemas</code></pre>
+      <pre class="code xs" data-step="2" data-anim="right"><code>frontend/src/
+├── components/
+│   ├── SubscriptionForm.tsx  # Add / Edit form + validation
+│   ├── SummaryCards.tsx      # Monthly &amp; Yearly KPI cards
+│   ├── SubscriptionList.tsx  # List rows and status badges
+│   ├── FilterBar.tsx         # Filter and sort controls
+│   ├── DeleteModal.tsx       # Delete confirmation dialog
+│   └── ErrorBanner.tsx       # Non-blocking error banner
+├── services/
+│   └── api_client.ts         # Fetch client for the API
+└── utils/
+    ├── calculations.ts       # Shared cost calculations
+    └── validations.ts        # Client-side validation</code></pre>
+    </div>
+    <div class="callout good" style="margin-top:14px" data-step="3">
+      The plan names every file and what it does &mdash; snake_case throughout, with React components left PascalCase.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAN: DESIGN SET EXCERPTS 1 -->
+<section class="slide" data-section="Part 4 &middot; The plan">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The plan also wrote research.md and data-model.md</h2>
+    <p class="small">One command produced a whole design set before any code.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2">
+      <div data-step="1" data-anim="left">
+        <div class="row" style="margin-bottom:6px"><span class="pill pill-primary">research.md</span></div>
+        <p class="tiny" style="margin:0 0 6px">Why, not just what &mdash; each decision with its rationale and the alternatives it rejected.</p>
+        <pre class="code spec xs"><code>## 2. Backend JSON Persistence Strategy
+
+Decision: Local atomic file-based persistence —
+write to a temporary file (.subscriptions.json.tmp)
+and rename (fs.rename) to prevent file corruption.
+
+Alternatives Considered:
+- Direct synchronous fs.writeFileSync: partial writes
+- SQLite/LevelDB: unnecessary external dependency</code></pre>
+      </div>
+      <div data-step="2" data-anim="right">
+        <div class="row" style="margin-bottom:6px"><span class="pill pill-primary">data-model.md</span></div>
+        <p class="tiny" style="margin:0 0 6px">Typed entities &mdash; every field with its exact type and constraint.</p>
+        <pre class="code spec xs"><code>| price | number |
+  Float &gt; 0.00, max 999,999.99,
+  rounded to 2 decimals
+
+| next_billing_date | string |
+  ISO Date YYYY-MM-DD, must be today
+  or future on creation/update</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAN: DESIGN SET EXCERPTS 2 -->
+<section class="slide" data-section="Part 4 &middot; The plan">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>&hellip; and the API contract and quickstart</h2>
+  </div>
+  <div class="slide-body">
+    <div class="grid-2">
+      <div data-step="1" data-anim="left">
+        <div class="row" style="margin-bottom:6px"><span class="pill pill-primary">contracts/subscriptions-api.yaml</span></div>
+        <p class="tiny" style="margin:0 0 6px">The API contract &mdash; exact endpoints, shapes, and error responses.</p>
+        <pre class="code spec xs"><code>paths:
+  /subscriptions:
+    post:
+      responses:
+        '201': Subscription successfully created.
+        '400': Validation error.
+    get:
+      responses:
+        '200': A list of subscriptions with dashboard totals.</code></pre>
+      </div>
+      <div data-step="2" data-anim="right">
+        <div class="row" style="margin-bottom:6px"><span class="pill pill-primary">quickstart.md</span></div>
+        <p class="tiny" style="margin:0 0 6px">Runnable validation &mdash; step-by-step checks using the real selectors.</p>
+        <pre class="code spec xs"><code>Scenario 1: Subscription Entry &amp; Inline Validation
+2. Submit the form with empty fields.
+   Expected: blocked; inline errors (data-testid="error-name").
+4. Fill valid values:
+   Name: Netflix (data-testid="input-name")
+   Price: 15.49  (data-testid="input-price")</code></pre>
+      </div>
+    </div>
+    <div class="callout good" style="margin-top:12px" data-step="3">
+      The API shape and the acceptance checks exist before the first line of code is written.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PLAN: CONSTITUTION CHECK -->
+<section class="slide" data-section="Part 4 &middot; The plan">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The plan checks itself against the constitution</h2>
+    <p class="small">A gate that must pass before any code is written.</p>
+  </div>
+  <div class="slide-body">
+    <table class="compact" style="max-width:640px;margin:14px auto 0">
+      <thead><tr><th style="width:420px">Constitution principle</th><th style="text-align:right">Gate</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td>I. Test-Driven Development</td><td style="text-align:right"><span class="pill pill-success">&#10003; PASS</span></td></tr>
+        <tr data-step="2"><td>II. Mandatory Test Identifiers</td><td style="text-align:right"><span class="pill pill-success">&#10003; PASS</span></td></tr>
+        <tr data-step="3"><td>III. Requirement-Test Traceability</td><td style="text-align:right"><span class="pill pill-success">&#10003; PASS</span></td></tr>
+        <tr data-step="4"><td>IV. SOLID and DRY Craftsmanship</td><td style="text-align:right"><span class="pill pill-success">&#10003; PASS</span></td></tr>
+        <tr data-step="5"><td>V. Single Source of Design Truth</td><td style="text-align:right"><span class="pill pill-success">&#10003; PASS</span></td></tr>
+        <tr data-step="6"><td>VI. Privacy and Finance Boundaries</td><td style="text-align:right"><span class="pill pill-success">&#10003; PASS</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout good" style="max-width:640px;margin:16px auto 0" data-step="7">
+      Six principles, six gates &mdash; all green before a line of code. Without the constitution, none of these could even be checked.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TASKS: FORMAT -->
+<section class="slide" data-section="Part 4 &middot; The tasks">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The task list</h2>
+    <p class="small">Not clerical output &mdash; the final pre-build contract for what the agent may do next.</p>
+  </div>
+  <div class="slide-body">
+    <pre class="code sm" data-step="1" data-anim="wipe"><code>## Format: [ID] [P?] [Story] Description
+
+- [P]:     Can run in parallel
+- [Story]: User story identifier ([US1] ... [US6])
+- Every task includes an explicit file path.
+
+Constitution: restated at the top so the agent reloads it first.</code></pre>
+    <div class="callout" style="margin-top:16px" data-step="2">
+      Every task carries a file path, a story tag, and a parallelisation marker.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TASKS: TESTS FIRST -->
+<section class="slide" data-section="Part 4 &middot; The tasks">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Tests come first, in every story</h2>
+  </div>
+  <div class="slide-body">
+    <pre class="code xs" data-step="1" data-anim="wipe"><code>## Phase 3: User Story 1 - Add and Validate Subscriptions
+
+### Tests (TDD First)
+T013 [P] [US1] Integration tests for POST /subscriptions
+T014 [P] [US1] Unit tests for client-side validation
+T015 [P] [US1] Component tests for SubscriptionForm
+
+### Implementation
+T016 [US1] Validation and route handler
+T017 [US1] API client method
+T018 [US1] Client-side validation logic
+T019 [US1] SubscriptionForm with stable data-testid attributes</code></pre>
+    <div class="callout good" style="margin-top:14px" data-step="2">
+      Principle I is not a suggestion here. Tests are a labelled sub-phase that comes before implementation.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ TASKS: SELECTORS -->
+<section class="slide" data-section="Part 4 &middot; The tasks">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The vague prompt's failure, closed</h2>
+    <p class="small">The task file names every test identifier before a component exists.</p>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="row-wrap" data-step="1">
+      <span class="pill pill-primary">input-name</span>
+      <span class="pill pill-primary">select-category</span>
+      <span class="pill pill-primary">input-price</span>
+      <span class="pill pill-primary">select-billing-cycle</span>
+      <span class="pill pill-primary">input-next-billing-date</span>
+      <span class="pill pill-primary">button-submit-subscription</span>
+      <span class="pill pill-primary">card-total-monthly</span>
+      <span class="pill pill-primary">subscription-item-{id}</span>
+    </div>
+    <div class="callout good" style="margin-top:18px" data-step="2">
+      This closes Failure 7 (untestable UI): there is no ambiguity left about how a test selects the total cost display.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PART 5 DIVIDER -->
+<section class="slide section-slide" data-section="Part 5">
+  <div class="section-index">05</div>
+  <h1>Reviews, agile changes,<br>and when not to use SDD</h1>
+  <div class="rule" style="width:96px"></div>
+  <div class="part-track"><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot active"></span><span class="pt-dot"></span></div>
+  <p class="lead">Each review moves the cost of error to the least expensive place: before implementation begins.</p>
+</section>
+
+<!-- ============================================================ REVIEW CHECKPOINTS -->
+<section class="slide" data-section="Part 5 &middot; Review checkpoints">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>The four human review checkpoints</h2>
+  </div>
+  <div class="slide-body">
+    <div class="stack-sm">
+      <div class="card card-warning" data-step="1" data-anim="left">
+        <div class="row"><span class="pill pill-warning">BA / PO / BPO</span><h3 style="margin:0">Spec review</h3></div>
+        <p class="small" style="margin-top:6px">Is the spec complete, unambiguous, and testable?</p>
+      </div>
+      <div class="card card-warning" data-step="2" data-anim="left">
+        <div class="row"><span class="pill pill-warning">Architect</span><h3 style="margin:0">Plan review</h3></div>
+        <p class="small" style="margin-top:6px">Is the plan feasible and aligned with the governing rules?</p>
+      </div>
+      <div class="card card-warning" data-step="3" data-anim="left">
+        <div class="row"><span class="pill pill-warning">Developer / architect</span><h3 style="margin:0">Task review</h3></div>
+        <p class="small" style="margin-top:6px">Are tasks actionable, ordered, and traceable?</p>
+      </div>
+      <div class="card card-warning" data-step="4" data-anim="left">
+        <div class="row"><span class="pill pill-warning">QA</span><h3 style="margin:0">Test validation</h3></div>
+        <p class="small" style="margin-top:6px">Do all tests pass, and does the implementation match the spec?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ AGILE CHANGES -->
+<section class="slide" data-section="Part 5 &middot; Agile changes">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>How agile ceremonies change</h2>
+  </div>
+  <div class="slide-body">
+    <table class="compact">
+      <thead><tr><th style="width:190px">Ceremony</th><th class="old-col">Traditional</th><th class="new-col">With SDD</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td><strong>Refinement</strong></td><td class="old-cell">Multi-session grooming</td><td class="new-cell">One spec review meeting</td></tr>
+        <tr data-step="2"><td><strong>Planning</strong></td><td class="old-cell">Manual task breakdown</td><td class="new-cell">Auto-generated from the spec</td></tr>
+        <tr data-step="3"><td><strong>Standup</strong></td><td class="old-cell">"I worked on X"</td><td class="new-cell">"Task 3 of 12, gate passed, on to 4"</td></tr>
+        <tr data-step="4"><td><strong>Definition of done</strong></td><td class="old-cell">Code + tests + docs</td><td class="new-cell">+ traceability + all reviews passed</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ WHAT STAYS SOURCE OF TRUTH -->
+<section class="slide" data-section="Part 5 &middot; What stays the source of truth">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>What actually stays the source of truth</h2>
+    <p class="small">Not everything Spec Kit generates is load-bearing over time. Three tiers.</p>
+  </div>
+  <div class="slide-body">
+    <div class="grid-3 equal">
+      <div class="card card-top" data-step="1" data-anim="left">
+        <h4>Constitution &mdash; always live</h4>
+        <p class="small" style="margin:0">Auto-loaded on every command. The one artifact that governs every feature, start to finish.</p>
+      </div>
+      <div class="card card-top" data-step="2" data-anim="scale">
+        <h4>Tests &mdash; always live</h4>
+        <p class="small" style="margin:0">Run against the real code, so they cannot silently drift. Behavior is verified, not just described.</p>
+      </div>
+      <div class="card card-top" data-step="3" data-anim="right">
+        <h4>Feature spec &mdash; documentation</h4>
+        <p class="small" style="margin:0">Intent, stories, acceptance criteria. The next command does not auto-read it &mdash; keep it current for its readers: reviews, onboarding, on-demand agent prompts.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px" data-step="4">
+      <code class="inline">plan.md</code> and <code class="inline">tasks.md</code> are build scaffolding &mdash; historical once the feature ships.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ AFTER YOU SHIP -->
+<section class="slide" data-section="Part 5 &middot; Handling change">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Handling change after a feature ships</h2>
+    <p class="small">The spec stays the source of truth &mdash; but not every change re-runs the flow.</p>
+  </div>
+  <div class="slide-body">
+    <table class="compact">
+      <thead><tr><th style="width:280px">What changed</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td><strong>Implementation bug</strong><br><span class="tiny">behavior unchanged</span></td><td class="new-cell">Fix the code. The spec is still correct &mdash; leave it.</td></tr>
+        <tr data-step="2"><td><strong>Minor requirement change</strong></td><td class="new-cell">Fix the code and edit the spec for its readers. Leave the done plan/tasks as history.</td></tr>
+        <tr data-step="3"><td><strong>Major requirement change</strong></td><td class="new-cell">Make it a new feature (<code class="inline">/speckit.specify</code> &rarr; next number).</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ WHEN NOT TO USE -->
+<section class="slide" data-section="Part 5 &middot; When not to use SDD">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>When not to use SDD</h2>
+    <p class="small">It is not the right tool for every situation.</p>
+  </div>
+  <div class="slide-body" style="display:flex;flex-direction:column;justify-content:center">
+    <div class="tree">
+      <div class="tree-row" data-step="1">
+        <div class="tree-q">Hotfix or production emergency?</div>
+        <div class="tree-branch">YES &rarr;</div>
+        <div class="tree-out bad">Fix first, spec later</div>
+      </div>
+      <div class="tree-row" data-step="2">
+        <div class="tree-q">Throwaway prototype or short experiment?</div>
+        <div class="tree-branch">YES &rarr;</div>
+        <div class="tree-out warn">Explore first, spec if it survives</div>
+      </div>
+      <div class="tree-row" data-step="3">
+        <div class="tree-q">A single small function or utility?</div>
+        <div class="tree-branch">YES &rarr;</div>
+        <div class="tree-out neutral">Use the agent directly</div>
+      </div>
+      <div class="tree-row" data-step="4">
+        <div class="tree-q">Are requirements clear and stable?</div>
+        <div class="tree-branch">NO &rarr;</div>
+        <div class="tree-out warn">Clarify requirements first</div>
+      </div>
+      <div class="tree-row" data-step="5">
+        <div class="tree-q">Are requirements clear and stable?</div>
+        <div class="tree-branch">YES &rarr;</div>
+        <div class="tree-out good">Use the SDD workflow</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ BROWNFIELD ADOPTION -->
+<section class="slide" data-section="Part 5 &middot; Brownfield adoption">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Adopting SDD in a brownfield codebase</h2>
+    <p class="small">You don't spec the past &mdash; you spec the change.</p>
+  </div>
+  <div class="slide-body stack-sm">
+    <div class="card card-accent" data-step="1" data-anim="left">
+      <h4>Constitution first</h4>
+      <p class="small" style="margin:0">Write the rules once. They govern every future change immediately &mdash; with no need to document existing features.</p>
+    </div>
+    <div class="card card-accent" data-step="2" data-anim="left">
+      <h4>Spec the change, not the whole app</h4>
+      <p class="small" style="margin:0">Write a spec only for the slice you're touching. The agent grounds on the real code &mdash; and can reverse-generate a draft spec from existing code for you to review.</p>
+    </div>
+    <div class="card card-accent" data-step="3" data-anim="left">
+      <h4>Stable code stays as-is</h4>
+      <p class="small" style="margin:0">Spec where you get ROI &mdash; active, high-risk areas. Code nobody is changing needs no spec.</p>
+    </div>
+    <div class="callout good" data-step="4">
+      Because Spec Kit grounds on the current codebase + constitution, brownfield works the same way greenfield does &mdash; from your first feature onward.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ PART 6 DIVIDER -->
+<section class="slide section-slide" data-section="Part 6">
+  <div class="section-index">06</div>
+  <h1>Bringing it together</h1>
+  <div class="rule" style="width:96px"></div>
+  <div class="part-track"><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot done"></span><span class="pt-dot active"></span></div>
+  <p class="lead">One vague prompt versus a precise input pack &mdash; and how every failure got closed.</p>
+</section>
+
+<!-- ============================================================ SYNTHESIS: WRONG VS RIGHT -->
+<section class="slide" data-section="Part 6 &middot; The difference">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Wrong prompt versus the right input pack</h2>
+  </div>
+  <div class="slide-body">
+    <div class="compare">
+      <div class="compare-pane old" data-step="1" data-anim="left">
+        <span class="pill pill-error">One vague prompt</span>
+        <pre class="code bad" style="margin-top:12px"><code>Build a subscription manager. Add
+subscriptions, show totals, validate a
+few fields, store them locally, use a
+clean professional design.</code></pre>
+      </div>
+      <div class="compare-pane new" data-step="2" data-anim="right">
+        <span class="pill pill-primary">The input pack</span>
+        <div class="stack-sm" style="margin-top:12px">
+          <div class="artifact-path">constitution-brief.md</div>
+          <div class="artifact-path">spec-feature-1.md</div>
+          <div class="artifact-path">plan-feature-1.md</div>
+          <div class="artifact-path">Designs/</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout good" style="margin-top:16px" data-step="3">
+      The difference is not "more words." Each artifact closes a different kind of ambiguity.
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SYNTHESIS: WHAT PRECISION PREVENTS -->
+<section class="slide" data-section="Part 6 &middot; The difference">
+  <div class="slide-head">
+    <div class="rule"></div>
+    <h2>Each failure is closed by a specific artifact</h2>
+  </div>
+  <div class="slide-body">
+    <table class="compact">
+      <thead><tr><th class="old-col" style="width:50%">Failure from prompt-only</th><th class="new-col">Artifact that closes it</th></tr></thead>
+      <tbody>
+        <tr data-step="1"><td class="old-cell"><span class="ftag">Failure 1</span>Generic teal, wrong design system</td><td class="new-cell">Constitution V + plan design tokens</td></tr>
+        <tr data-step="2"><td class="old-cell"><span class="ftag">Failure 2</span>snake_case ignored, camelCase drift</td><td class="new-cell">Constitution + plan naming convention</td></tr>
+        <tr data-step="3"><td class="old-cell"><span class="ftag">Failure 3</span>Missing categories</td><td class="new-cell">Spec requirement FR-003</td></tr>
+        <tr data-step="4"><td class="old-cell"><span class="ftag">Failure 4</span>Wrong quarterly cost logic</td><td class="new-cell">Spec requirement FR-010</td></tr>
+        <tr data-step="5"><td class="old-cell"><span class="ftag">Failure 5</span>Paused/cancelled leak into totals</td><td class="new-cell">Spec requirement FR-011</td></tr>
+        <tr data-step="6"><td class="old-cell"><span class="ftag">Failure 6</span>No persistence-failure behavior</td><td class="new-cell">Spec requirement FR-015</td></tr>
+        <tr data-step="7"><td class="old-cell"><span class="ftag">Failure 7</span>No stable selectors</td><td class="new-cell">Constitution II + named task identifiers</td></tr>
+        <tr data-step="8"><td class="old-cell"><span class="ftag">Failure 8</span>No tests written first</td><td class="new-cell">Constitution I + tests-first task phases</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ HANDOFF -->
+<section class="slide break-slide" data-section="">
+  <div class="eyebrow">Next</div>
+  <h1>To the live codebase</h1>
+  <div class="rule" style="width:120px;margin:0 auto 18px"></div>
+  <p class="lead" style="max-width:720px">
+    The slides stop here. We now open the real repository and walk the constitution, spec,
+    plan, tasks, and implementation directly in code.
+  </p>
+</section>
+
+</div>
+
+<script src="scripts/deck.js"></script>
+</body>
+</html>
